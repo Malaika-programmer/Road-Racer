@@ -14,6 +14,8 @@ export function PlayerCar() {
   const phase = useRacing((state) => state.phase);
   const playerX = useRacing((state) => state.playerX);
   const setPlayerX = useRacing((state) => state.setPlayerX);
+  const hasShield = useRacing((state) => state.hasShield);
+  const shieldEndTime = useRacing((state) => state.shieldEndTime);
   const [, getKeys] = useKeyboardControls<Controls>();
   
   const targetX = useRef(playerX);
@@ -55,8 +57,24 @@ export function PlayerCar() {
     setPlayerX(newX);
   });
 
+  const shieldActive = hasShield && Date.now() < shieldEndTime;
+
   return (
     <group ref={meshRef} position={[0, 0.5, 0]}>
+      {/* Shield effect */}
+      {shieldActive && (
+        <mesh position={[0, 0.5, 0]}>
+          <sphereGeometry args={[2.5, 16, 16]} />
+          <meshStandardMaterial 
+            color="#00aaff" 
+            transparent 
+            opacity={0.3} 
+            emissive="#0088ff"
+            emissiveIntensity={0.3}
+          />
+        </mesh>
+      )}
+      
       {/* Car body */}
       <mesh position={[0, 0.3, 0]} castShadow>
         <boxGeometry args={[1.8, 0.6, 3.5]} />

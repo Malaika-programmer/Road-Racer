@@ -1,9 +1,12 @@
-import { useRacing } from "@/lib/stores/useRacing";
+import { useRacing, Difficulty } from "@/lib/stores/useRacing";
 import { useAudio } from "@/lib/stores/useAudio";
 
 export function StartScreen() {
   const phase = useRacing((state) => state.phase);
   const start = useRacing((state) => state.start);
+  const highScore = useRacing((state) => state.highScore);
+  const difficulty = useRacing((state) => state.difficulty);
+  const setDifficulty = useRacing((state) => state.setDifficulty);
   const { playHit, isMuted, toggleMute, backgroundMusic } = useAudio();
 
   if (phase !== "ready") return null;
@@ -21,15 +24,42 @@ export function StartScreen() {
     console.log("Game started! start() called");
   };
 
+  const difficulties: Difficulty[] = ["easy", "medium", "hard"];
+
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-blue-900 to-black z-20">
       <div className="text-center">
         <h1 className="text-6xl font-bold text-white mb-4 tracking-wider">
           ENDLESS RACER
         </h1>
-        <p className="text-xl text-gray-300 mb-8">
+        <p className="text-xl text-gray-300 mb-4">
           Dodge traffic and survive as long as you can!
         </p>
+        
+        {highScore > 0 && (
+          <div className="mb-6 text-yellow-400 text-lg">
+            High Score: {highScore}
+          </div>
+        )}
+        
+        <div className="mb-6">
+          <p className="text-gray-400 text-sm mb-2">DIFFICULTY</p>
+          <div className="flex gap-2 justify-center">
+            {difficulties.map((d) => (
+              <button
+                key={d}
+                onClick={() => { playHit(); setDifficulty(d); }}
+                className={`px-4 py-2 rounded-lg font-bold transition-all ${
+                  difficulty === d
+                    ? "bg-blue-500 text-white"
+                    : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                }`}
+              >
+                {d.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
         
         <button
           onClick={handleStart}
@@ -40,7 +70,7 @@ export function StartScreen() {
         
         <div className="text-gray-400 text-sm space-y-1">
           <p>Use Arrow Keys or A/D to steer</p>
-          <p>Avoid other cars to survive!</p>
+          <p>Collect power-ups for boosts!</p>
         </div>
         
         <button
