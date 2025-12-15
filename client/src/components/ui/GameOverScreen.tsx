@@ -2,12 +2,15 @@ import { useRacing } from "@/lib/stores/useRacing";
 import { useAudio } from "@/lib/stores/useAudio";
 
 export function GameOverScreen() {
-  const { phase, score, restart } = useRacing();
+  const phase = useRacing((state) => state.phase);
+  const score = useRacing((state) => state.score);
+  const restart = useRacing((state) => state.restart);
   const { playHit, backgroundMusic } = useAudio();
 
   if (phase !== "ended") return null;
 
   const handleRestart = () => {
+    console.log("Restart button clicked");
     playHit();
     
     if (backgroundMusic) {
@@ -16,14 +19,14 @@ export function GameOverScreen() {
     }
     
     restart();
-    console.log("Game restarted!");
+    console.log("Game restarted! restart() called");
   };
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-black/80 z-20">
       <div className="text-center">
         <h1 className="text-5xl font-bold text-red-500 mb-4">
-          💥 GAME OVER
+          GAME OVER
         </h1>
         
         <div className="bg-gray-800 rounded-lg p-6 mb-8">

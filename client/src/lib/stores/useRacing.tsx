@@ -30,7 +30,7 @@ interface RacingState {
   setPlayerX: (x: number) => void;
   addObstacle: (obstacle: Obstacle) => void;
   removeObstacle: (id: string) => void;
-  updateObstacles: (delta: number) => void;
+  updateObstacles: (delta: number, despawnDistance: number) => void;
   updateRoadOffset: (delta: number) => void;
   resetGame: () => void;
 }
@@ -43,10 +43,10 @@ export const useRacing = create<RacingState>()(
   subscribeWithSelector((set, get) => ({
     phase: "ready",
     score: 0,
-    speed: 15,
-    baseSpeed: 15,
-    maxSpeed: 50,
-    speedIncreaseRate: 0.5,
+    speed: 20,
+    baseSpeed: 20,
+    maxSpeed: 60,
+    speedIncreaseRate: 0.3,
     playerX: 0,
     obstacles: [],
     roadOffset: 0,
@@ -54,6 +54,7 @@ export const useRacing = create<RacingState>()(
     start: () => {
       set((state) => {
         if (state.phase === "ready") {
+          console.log("Game started - phase changing to playing");
           return { phase: "playing" };
         }
         return {};
@@ -61,12 +62,14 @@ export const useRacing = create<RacingState>()(
     },
     
     restart: () => {
+      console.log("Game restarting");
       get().resetGame();
     },
     
     end: () => {
       set((state) => {
         if (state.phase === "playing") {
+          console.log("Game ended - phase changing to ended");
           return { phase: "ended" };
         }
         return {};
@@ -101,13 +104,13 @@ export const useRacing = create<RacingState>()(
       }));
     },
     
-    updateObstacles: (delta: number) => {
+    updateObstacles: (delta: number, despawnDistance: number) => {
       const { speed } = get();
       set((state) => ({
         obstacles: state.obstacles.map((o) => ({
           ...o,
           z: o.z + speed * delta
-        })).filter((o) => o.z < 20)
+        })).filter((o) => o.z < despawnDistance)
       }));
     },
     
@@ -119,10 +122,11 @@ export const useRacing = create<RacingState>()(
     },
     
     resetGame: () => {
+      console.log("Resetting game state");
       set({
         phase: "ready",
         score: 0,
-        speed: 15,
+        speed: 20,
         playerX: 0,
         obstacles: [],
         roadOffset: 0

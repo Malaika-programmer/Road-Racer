@@ -2,12 +2,14 @@ import { useRacing } from "@/lib/stores/useRacing";
 import { useAudio } from "@/lib/stores/useAudio";
 
 export function StartScreen() {
-  const { phase, start } = useRacing();
+  const phase = useRacing((state) => state.phase);
+  const start = useRacing((state) => state.start);
   const { playHit, isMuted, toggleMute, backgroundMusic } = useAudio();
 
   if (phase !== "ready") return null;
 
   const handleStart = () => {
+    console.log("Start button clicked, current phase:", phase);
     playHit();
     
     if (backgroundMusic && !isMuted) {
@@ -16,14 +18,14 @@ export function StartScreen() {
     }
     
     start();
-    console.log("Game started!");
+    console.log("Game started! start() called");
   };
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-blue-900 to-black z-20">
       <div className="text-center">
         <h1 className="text-6xl font-bold text-white mb-4 tracking-wider">
-          🏎️ ENDLESS RACER
+          ENDLESS RACER
         </h1>
         <p className="text-xl text-gray-300 mb-8">
           Dodge traffic and survive as long as you can!
@@ -37,7 +39,7 @@ export function StartScreen() {
         </button>
         
         <div className="text-gray-400 text-sm space-y-1">
-          <p>Use ← → Arrow Keys or A/D to steer</p>
+          <p>Use Arrow Keys or A/D to steer</p>
           <p>Avoid other cars to survive!</p>
         </div>
         
@@ -45,7 +47,7 @@ export function StartScreen() {
           onClick={toggleMute}
           className="mt-6 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded transition-colors"
         >
-          Sound: {isMuted ? "🔇 OFF" : "🔊 ON"}
+          Sound: {isMuted ? "OFF" : "ON"}
         </button>
       </div>
     </div>

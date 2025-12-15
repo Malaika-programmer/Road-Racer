@@ -11,7 +11,9 @@ enum Controls {
 
 export function PlayerCar() {
   const meshRef = useRef<THREE.Group>(null);
-  const { phase, playerX, setPlayerX } = useRacing();
+  const phase = useRacing((state) => state.phase);
+  const playerX = useRacing((state) => state.playerX);
+  const setPlayerX = useRacing((state) => state.setPlayerX);
   const [, getKeys] = useKeyboardControls<Controls>();
   
   const targetX = useRef(playerX);
@@ -22,7 +24,18 @@ export function PlayerCar() {
   
   useEffect(() => {
     console.log("PlayerCar mounted, controls initialized");
+    targetX.current = 0;
   }, []);
+
+  useEffect(() => {
+    if (phase === "ready") {
+      targetX.current = 0;
+      if (meshRef.current) {
+        meshRef.current.position.x = 0;
+      }
+      setPlayerX(0);
+    }
+  }, [phase, setPlayerX]);
 
   useFrame((_, delta) => {
     if (phase !== "playing" || !meshRef.current) return;
@@ -31,11 +44,9 @@ export function PlayerCar() {
     
     if (keys.left) {
       targetX.current = Math.max(targetX.current - moveSpeed * delta, minX);
-      console.log("Moving left:", targetX.current);
     }
     if (keys.right) {
       targetX.current = Math.min(targetX.current + moveSpeed * delta, maxX);
-      console.log("Moving right:", targetX.current);
     }
     
     const currentX = meshRef.current.position.x;
@@ -45,7 +56,7 @@ export function PlayerCar() {
   });
 
   return (
-    <group ref={meshRef} position={[0, 0.5, 5]}>
+    <group ref={meshRef} position={[0, 0.5, 0]}>
       {/* Car body */}
       <mesh position={[0, 0.3, 0]} castShadow>
         <boxGeometry args={[1.8, 0.6, 3.5]} />

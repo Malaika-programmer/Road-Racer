@@ -1,13 +1,20 @@
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
-import * as THREE from "three";
 import { useRacing, LANES, OBSTACLE_COLORS } from "@/lib/stores/useRacing";
 
-const SPAWN_DISTANCE = -80;
+const SPAWN_DISTANCE = -100;
+const DESPAWN_DISTANCE = 15;
 const SPAWN_INTERVAL_BASE = 1.5;
 
 export function ObstacleCars() {
-  const { phase, obstacles, speed, playerX, addObstacle, updateObstacles, end } = useRacing();
+  const phase = useRacing((state) => state.phase);
+  const obstacles = useRacing((state) => state.obstacles);
+  const speed = useRacing((state) => state.speed);
+  const playerX = useRacing((state) => state.playerX);
+  const addObstacle = useRacing((state) => state.addObstacle);
+  const updateObstacles = useRacing((state) => state.updateObstacles);
+  const end = useRacing((state) => state.end);
+  
   const lastSpawnTime = useRef(0);
   const obstacleIdCounter = useRef(0);
   
@@ -25,18 +32,17 @@ export function ObstacleCars() {
     };
     
     addObstacle(newObstacle);
-    console.log("Spawned obstacle:", newObstacle);
   }, [addObstacle]);
 
   const checkCollision = useCallback((obstacleX: number, obstacleZ: number): boolean => {
-    const playerZ = 5;
+    const playerZ = 0;
     const playerWidth = 1.8;
     const playerLength = 3.5;
     const obstacleWidth = 1.6;
     const obstacleLength = 3;
     
-    const xOverlap = Math.abs(playerX - obstacleX) < (playerWidth + obstacleWidth) / 2;
-    const zOverlap = Math.abs(playerZ - obstacleZ) < (playerLength + obstacleLength) / 2;
+    const xOverlap = Math.abs(playerX - obstacleX) < (playerWidth + obstacleWidth) / 2 - 0.3;
+    const zOverlap = Math.abs(playerZ - obstacleZ) < (playerLength + obstacleLength) / 2 - 0.3;
     
     return xOverlap && zOverlap;
   }, [playerX]);
@@ -44,9 +50,9 @@ export function ObstacleCars() {
   useFrame((state, delta) => {
     if (phase !== "playing") return;
     
-    updateObstacles(delta);
+    updateObstacles(delta, DESPAWN_DISTANCE);
     
-    const spawnInterval = Math.max(0.5, SPAWN_INTERVAL_BASE - (speed - 15) * 0.03);
+    const spawnInterval = Math.max(0.5, SPAWN_INTERVAL_BASE - (speed - 20) * 0.02);
     if (state.clock.elapsedTime - lastSpawnTime.current > spawnInterval) {
       spawnObstacle();
       lastSpawnTime.current = state.clock.elapsedTime;

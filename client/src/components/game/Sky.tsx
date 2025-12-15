@@ -3,11 +3,11 @@ import { useMemo } from "react";
 export function Sky() {
   const clouds = useMemo(() => {
     const cloudData: Array<{ x: number; y: number; z: number; scale: number }> = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 30; i++) {
       cloudData.push({
-        x: (Math.random() - 0.5) * 100,
-        y: 15 + Math.random() * 10,
-        z: -50 - Math.random() * 100,
+        x: (Math.random() - 0.5) * 150,
+        y: 20 + Math.random() * 15,
+        z: -100 - Math.random() * 100,
         scale: 1 + Math.random() * 2
       });
     }
@@ -16,9 +16,9 @@ export function Sky() {
 
   return (
     <group>
-      {/* Sky dome - simple gradient background */}
-      <mesh position={[0, 0, -100]}>
-        <sphereGeometry args={[200, 32, 32]} />
+      {/* Sky dome */}
+      <mesh position={[0, 0, -50]}>
+        <sphereGeometry args={[300, 32, 32]} />
         <meshBasicMaterial color="#87ceeb" side={1} />
       </mesh>
       

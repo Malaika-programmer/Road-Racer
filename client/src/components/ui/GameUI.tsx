@@ -1,8 +1,9 @@
 import { useRacing } from "@/lib/stores/useRacing";
-import { useAudio } from "@/lib/stores/useAudio";
 
 export function GameUI() {
-  const { phase, score, speed } = useRacing();
+  const phase = useRacing((state) => state.phase);
+  const score = useRacing((state) => state.score);
+  const speed = useRacing((state) => state.speed);
 
   if (phase !== "playing") return null;
 
@@ -24,7 +25,7 @@ export function GameUI() {
       
       {/* Controls hint */}
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-4 py-2 rounded-lg text-sm">
-        Use ← → or A/D to steer
+        Use Arrow Keys or A/D to steer
       </div>
     </div>
   );
