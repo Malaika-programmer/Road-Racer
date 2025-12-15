@@ -1,73 +1,79 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { KeyboardControls } from "@react-three/drei";
-// import { useAudio } from "./lib/stores/useAudio";
 import "@fontsource/inter";
 
-// Import our game components
+import { PlayerCar } from "./components/game/PlayerCar";
+import { Road } from "./components/game/Road";
+import { ObstacleCars } from "./components/game/ObstacleCars";
+import { GameCamera } from "./components/game/GameCamera";
+import { Lighting } from "./components/game/Lighting";
+import { Sky } from "./components/game/Sky";
+import { GameLoop } from "./components/game/GameLoop";
+import { SoundManager } from "./components/game/SoundManager";
+import { GameUI } from "./components/ui/GameUI";
+import { StartScreen } from "./components/ui/StartScreen";
+import { GameOverScreen } from "./components/ui/GameOverScreen";
+import { useRacing } from "./lib/stores/useRacing";
 
-// Define control keys for the game
-// const controls = [
-//   { name: "forward", keys: ["KeyW", "ArrowUp"] },
-//   { name: "backward", keys: ["KeyS", "ArrowDown"] },
-//   { name: "leftward", keys: ["KeyA", "ArrowLeft"] },
-//   { name: "rightward", keys: ["KeyD", "ArrowRight"] },
-//   { name: "punch", keys: ["KeyJ"] },
-//   { name: "kick", keys: ["KeyK"] },
-//   { name: "block", keys: ["KeyL"] },
-//   { name: "special", keys: ["Space"] },
-// ];
+enum Controls {
+  left = "left",
+  right = "right",
+}
 
-// Main App component
+const keyMap = [
+  { name: Controls.left, keys: ["ArrowLeft", "KeyA"] },
+  { name: Controls.right, keys: ["ArrowRight", "KeyD"] },
+];
+
 function App() {
-  //const { gamePhase } = useFighting();
+  const { phase } = useRacing();
   const [showCanvas, setShowCanvas] = useState(false);
 
-  // Show the canvas once everything is loaded
   useEffect(() => {
     setShowCanvas(true);
+    console.log("Racing game initialized");
   }, []);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}/>
-    // {showCanvas && (
-    //   <KeyboardControls map={controls}>
-    //     {gamePhase === 'menu' && <Menu />}
-
-    //     {gamePhase === 'character_selection' && <CharacterSelection />}
-
-    //     {(gamePhase === 'fighting' || gamePhase === 'round_end' || gamePhase === 'match_end') && (
-    //       <>
-    //         <Canvas
-    //           shadows
-    //           camera={{
-    //             position: [0, 2, 8],
-    //             fov: 45,
-    //             near: 0.1,
-    //             far: 1000
-    //           }}
-    //           gl={{
-    //             antialias: true,
-    //             powerPreference: "default"
-    //           }}
-    //         >
-    //           <color attach="background" args={["#111111"]} />
-
-    //           {/* Lighting */}
-    //           <Lights />
-
-    //           <Suspense fallback={null}>
-    //           </Suspense>
-    //         </Canvas>
-    //         <GameUI />
-    //       </>
-    //     )}
-
-    //     <ShortcutManager />
-    //     <SoundManager />
-    //   </KeyboardControls>
-    // )}
-    //</div>
+    <div style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden" }}>
+      <SoundManager />
+      
+      <StartScreen />
+      <GameOverScreen />
+      <GameUI />
+      
+      {showCanvas && (
+        <KeyboardControls map={keyMap}>
+          <Canvas
+            shadows
+            camera={{
+              position: [0, 4, 15],
+              fov: 60,
+              near: 0.1,
+              far: 500,
+            }}
+            gl={{
+              antialias: true,
+              powerPreference: "default",
+            }}
+          >
+            <color attach="background" args={["#87ceeb"]} />
+            
+            <Lighting />
+            
+            <Suspense fallback={null}>
+              <Sky />
+              <Road />
+              <PlayerCar />
+              <ObstacleCars />
+              <GameCamera />
+              <GameLoop />
+            </Suspense>
+          </Canvas>
+        </KeyboardControls>
+      )}
+    </div>
   );
 }
 
